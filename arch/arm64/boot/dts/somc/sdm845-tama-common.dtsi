@@ -566,7 +566,7 @@
 
 &qupv3_se10_i2c {
 	nfc@28 {
-		compatible = "nxp,pn547";
+		compatible = "nxp,pn553";
 		reg = <0x28>;
 		interrupt-parent = <&tlmm>;
 		interrupts = <63 0x1>;
@@ -580,6 +580,12 @@
 		pinctrl-names = "pn547-active", "pn547-inactive";
 		pinctrl-0 = <&nfc_int_active &nfc_enable_active>;
 		pinctrl-1 = <&nfc_int_suspend &nfc_enable_suspend>;
+	};
+};
+
+&soc {
+	nfc,pm-ops {
+		compatible = "sony,pn553-pm-ops";
 	};
 };
 
