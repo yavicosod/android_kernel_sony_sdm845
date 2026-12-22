@@ -983,6 +983,9 @@ KBUILD_CFLAGS   += $(call cc-option,-Werror=incompatible-pointer-types)
 # Require designated initializers for all marked structures
 KBUILD_CFLAGS   += $(call cc-option,-Werror=designated-init)
 
+# Clang 22: keep legacy enum-to-enum conversions as warnings
+KBUILD_CFLAGS   += $(call cc-option,-Wno-error=implicit-enum-enum-cast)
+
 # change __FILE__ to the relative path from the srctree
 KBUILD_CFLAGS	+= $(call cc-option,-fmacro-prefix-map=$(srctree)/=)
 
