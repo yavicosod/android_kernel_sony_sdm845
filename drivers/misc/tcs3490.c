@@ -1272,6 +1272,10 @@ static int tcs3490_sensor_cam_io_notifier_call(struct notifier_block *self,
 
 	if (event & REGULATOR_EVENT_DISABLE) {
 		chip = container_of(self, struct tcs3490_chip, cam_io_regulator_cb);
+		/* vio is shared with the cameras: vdd is already off on later events */
+		if (chip->unpowered)
+			return NOTIFY_OK;
+
 		dev_info(&chip->client->dev,
 			"%s REGULATOR_EVENT_DISABLE occurred event \n", __func__);
 		if (chip->vdd_supply_enable)
