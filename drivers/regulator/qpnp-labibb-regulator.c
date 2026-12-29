@@ -4682,6 +4682,8 @@ static int register_qpnp_ibb_regulator(struct qpnp_labibb *labibb,
 			return rc;
 		}
 
+		/* the handler needs LAB too, probe enables it later */
+		irq_set_status_flags(labibb->ibb_vreg_irq, IRQ_NOAUTOEN);
 		rc = devm_request_threaded_irq(labibb->dev,
 				labibb->ibb_vreg_irq, NULL,
 				ibb_vreg_handler,
@@ -5290,6 +5292,12 @@ static int qpnp_labibb_regulator_probe(struct platform_device *pdev)
 			goto fail_registration;
 		}
 	}
+
+#ifdef CONFIG_SOMC_LCD_OCP_ENABLED
+	/* only requested when the bootloader left IBB on */
+	if (labibb->ibb_vreg.vreg_enabled)
+		ENABLE_IRQ(labibb->ibb_vreg_irq);
+#endif /* CONFIG_SOMC_LCD_OCP_ENABLED */
 
 	if (labibb->ttw_en) {
 		rc = qpnp_labibb_check_ttw_supported(labibb);
