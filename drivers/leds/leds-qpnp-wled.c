@@ -593,6 +593,7 @@ static int qpnp_wled_set_level(struct qpnp_wled *wled, int level)
 	int i, rc;
 	u8 reg;
 	u16 low_limit = WLED_MAX_LEVEL_4095 * 4 / 1000;
+	bool on = level > 0;
 
 	if (wled->calc_curr &&
 		wled->curr_scale != QPNP_WLED_CURR_SCALE_MAX)
@@ -602,8 +603,11 @@ static int qpnp_wled_set_level(struct qpnp_wled *wled, int level)
 		wled->bl_scale < QPNP_WLED_BL_SCALE_MAX)
 		level = level * wled->bl_scale / QPNP_WLED_BL_SCALE_MAX;
 
-	/* WLED's lower limit of operation is 0.4% */
-	if (level > 0 && level < low_limit)
+	/*
+	 * WLED's lower limit of operation is 0.4%. The scaling above can round
+	 * a low level down to 0, which trips OVP while the module is enabled.
+	 */
+	if (on && level < low_limit)
 		level = low_limit;
 
 	pr_debug("%s: brightness=%d level=%d\n",
